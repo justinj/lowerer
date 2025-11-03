@@ -247,10 +247,13 @@ func (g *Gen) Column(scope *Scope) Scalar {
 	return &ColumnName{allCols[idx].Name}
 }
 
+// Scalar generates a scalar expression for the given scope.
 func (g *Gen) Scalar(scope *Scope) Scalar {
 	if rand.Intn(2) == 0 {
+		// Bare column reference.
 		return g.Column(scope)
 	} else {
+		// Equality.
 		return &Eq{
 			Lhs: g.Column(scope),
 			Rhs: g.Column(scope),
@@ -258,6 +261,8 @@ func (g *Gen) Scalar(scope *Scope) Scalar {
 	}
 }
 
+// Table returns a random table in the schema and adds its columns to the
+// scope.
 func (g *Gen) Table(scope *Scope) Rel {
 	idx := rand.Intn(len(g.schema.Tables))
 	for _, col := range g.schema.Tables[idx].Cols {
@@ -310,13 +315,14 @@ func run() error {
 
 	spew.Dump(plan)
 
-	g := &Gen{schema: schema}
-	fake := g.Rel(&Scope{})
-
-	spew.Dump(fake)
-	var out bytes.Buffer
-	fake.Format(&out)
-	fmt.Println(out.String())
+	for range 10 {
+		g := &Gen{schema: schema}
+		fake := g.Rel(&Scope{})
+		// spew.Dump(fake)
+		var out bytes.Buffer
+		fake.Format(&out)
+		fmt.Println(out.String())
+	}
 
 	return nil
 }
